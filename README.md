@@ -9,7 +9,7 @@
 
 Start a state search with `scrape_search`. If you have a listing or feed URL, use `scrape_property` or `scrape_feed` directly.
 
-[Guide](https://scrapfly.io/blog/posts/how-to-scrape-realtorcom) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/realtorcom-scraper.md)
+[Extracted fields](#extracted-fields) · [Guide](https://scrapfly.io/blog/posts/how-to-scrape-realtorcom) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/realtorcom-scraper.md)
 
 ## Choose a function
 
@@ -33,6 +33,94 @@ poetry run python run.py scrape_search '{"state": "STATE", "city": "CITY", "max_
 The command prints JSON to standard output. Add `> result.json` to save it. A single call can fetch multiple pages and use [API credits](https://scrapfly.io/pricing). Only request data you have permission to access.
 
 If the command reports a missing argument, check the required inputs above. To test the launcher without sending requests, run `python -m unittest -v test_preview`.
+
+## Extracted fields
+
+Each JSON Schema lists common fields. A page may omit some of them.
+
+### `scrape_search`
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "property_id": {"type": "string"},
+      "permalink": {"type": "string"},
+      "list_price": {"type": ["integer", "null"]},
+      "list_date": {"type": "string"},
+      "photos": {
+        "type": ["array", "null"],
+        "items": {
+          "type": "object",
+          "properties": {"href": {"type": "string"}}
+        }
+      },
+      "description": {
+        "type": "object",
+        "properties": {
+          "beds": {"type": ["integer", "null"]},
+          "baths": {"type": ["integer", "null"]},
+          "sqft": {"type": ["integer", "null"]},
+          "lot_size": {"type": ["integer", "null"]},
+          "type": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}
+```
+
+<details>
+<summary><code>scrape_feed</code> · sitemap update times</summary>
+
+Each key is a sitemap URL. Its value is the last modification time.
+
+```json
+{"type": "object", "additionalProperties": {"type": "string"}}
+```
+
+</details>
+
+<details>
+<summary><code>scrape_property</code> · id, slug, url, status</summary>
+
+```json
+{
+  "type": ["object", "null"],
+  "properties": {
+    "id": {"type": "string"},
+    "slug": {"type": "string"},
+    "url": {"type": "string"},
+    "status": {"type": "string"},
+    "tags": {
+      "type": ["array", "null"],
+      "items": {"type": ["object", "string"]}
+    },
+    "sold_date": {"type": ["string", "null"]},
+    "list_date": {"type": "string"},
+    "list_price": {"type": "integer"},
+    "photos": {"type": "array", "items": {"type": "object"}},
+    "location": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "object",
+          "properties": {
+            "city": {"type": "string"},
+            "line": {"type": "string"},
+            "state": {"type": "string"},
+            "postal_code": {"type": "string"}
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+</details>
 
 ## Source
 
